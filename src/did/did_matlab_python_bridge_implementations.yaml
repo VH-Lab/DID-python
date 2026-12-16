@@ -78,6 +78,17 @@ classes:
       ',' or ';'. (2) _ensure_indexes builds the indexes without announcing
       them when doc_data is empty -- every new Python database, since
       _create_db_tables does not create them; MATLAB's create_db_tables does.
+      2026-12-16: doc_data.value keeps the type of the field value, as
+      MATLAB's does (sqlitedb.m binds each value in its own class): a number
+      is stored as a number and a boolean as 1 or 0, where Python used to
+      store every value as text ('1', 'True'). MATLAB's numeric searches
+      compare numbers (doc_data.value = 1), which the text '1' does not
+      equal, so MATLAB could not find by number in a database Python had
+      written -- found by the NDIcalc-vis symmetry test, where
+      ndi.element/id (element.reference exact_number) found no document.
+      Python's own numeric searches CAST the value, so they read both the
+      old text rows and the new numeric rows; nothing is migrated. NaN,
+      infinity and integers beyond 64 bits stay text (_index_value).
     sync_notes: >
       MATLAB 14439fb (2026-06-12, audit 6.1-3) added a private
       escapeSqlLiteral() helper and applied it at the 14 sites where
