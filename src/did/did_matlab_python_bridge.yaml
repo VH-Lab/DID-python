@@ -40,7 +40,7 @@ classes:
   - name: database
     type: class
     matlab_path: "+did/database.m"
-    matlab_last_sync_hash: "74ae15f1"
+    matlab_last_sync_hash: "7bd93e48"
     status: ported
     python_path: "did/database.py"
     python_class: "Database"
@@ -143,6 +143,12 @@ classes:
       2c08472c merges DID-matlab main (2c9d8fa7, #237, above) into that
       branch. tests/test_hasmember_quoting.py mirrors DID-matlab's
       TestHasMemberQuoting.
+      DID-matlab 7bd93e48 (2026-11-13): add_docs takes
+      OnDeletedId='error'|'restore' and passes a non-default value down to
+      do_add_doc. Python already has it, from DID-python#110, written in
+      step with the MATLAB change: Database.add_docs validates OnDeletedId
+      and passes it on only when it is not 'error'. The hash had not been
+      moved; it is now. No code change.
     sync_notes: >
       Schema validation was ported on 2026-08-28, closing what had been the
       largest capability gap between the two languages. Python previously had
