@@ -1,5 +1,6 @@
 import contextlib
 import functools
+import math
 import os
 import re as _re
 import shutil
@@ -24,6 +25,31 @@ def _sqlite_regexp(pattern, string):
         return 1 if _re.search(pattern, str(string)) else None
     except _re.error:
         return None
+
+
+def _index_value(value):
+    """The value to store in ``doc_data.value`` for a document field.
+
+    DID-matlab hands each field value to SQLite in its own type: a number is
+    stored as a number, text as text. Its numeric searches then compare
+    numbers (``doc_data.value = 1``), and in SQLite the text ``'1'`` is not
+    equal to the number ``1``. So a number must be stored as a number here
+    too, or DID-matlab cannot find by number in a database DID-python wrote.
+
+    * ``bool`` is stored as 1 or 0 (a MATLAB logical), not ``'True'``;
+    * ``int`` and finite ``float`` are stored as numbers;
+    * an integer too large for SQLite, and NaN or infinity (which SQLite
+      would store as NULL), are stored as text, as is everything else.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value if -(2**63) <= value < 2**63 else str(value)
+    if isinstance(value, float):
+        return value if math.isfinite(value) else str(value)
+    return str(value)
 
 
 def _sql_escape(value):
@@ -1239,10 +1265,7 @@ class SQLiteDB(Database):
                 if col_name == "doc_id":
                     continue  # skip doc_id columns
                 field_idx = self._get_field_idx(cursor, group_name, col_name)
-                value = col["value"]
-                if value is None:
-                    value = ""
-                rows.append((doc_idx, field_idx, str(value)))
+                rows.append((doc_idx, field_idx, _index_value(col["value"])))
 
         if rows:
             cursor.executemany(
